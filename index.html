@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispering Garden</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Top-Down Canvas -->
+        <canvas id="gameCanvas" width="960" height="640"></canvas>
+
+        <!-- Dynamic Toast Notification Banner -->
+        <div id="toast-banner" class="toast-hidden">
+            <span id="toast-message">Discovered a new bloom!</span>
+        </div>
+
+        <!-- Region & Weather Status HUD -->
+        <div id="environment-hud">
+            <div id="region-badge" class="hud-pill">Spring Garden</div>
+            <div id="weather-badge" class="hud-pill">Sunny</div>
+            <button id="sound-btn" class="hud-btn">Sound: ON</button>
+            <button id="studio-btn" class="hud-btn studio-highlight">Bouquet Studio</button>
+            <button id="journal-btn" class="hud-btn">Flower Journal</button>
+            <button id="memory-btn" class="hud-btn">Memory Book</button>
+            <button id="snapshot-btn" class="hud-btn camera-btn">Take Photo</button>
+            <button id="settings-btn" class="hud-btn">Settings</button>
+        </div>
+
+        <!-- Proximity Interaction Prompt -->
+        <div id="interaction-prompt" class="hidden">
+            <span class="key-badge">E</span> <span id="prompt-action-text">Pick</span> <span id="flower-prompt-name">Flower</span>
+        </div>
+
+        <!-- Cozy Flower Basket HUD -->
+        <div id="basket-hud">
+            <div class="basket-header">
+                <span class="basket-title">Flower Basket</span>
+                <span id="basket-total" class="basket-badge">0</span>
+            </div>
+            <div id="basket-list" class="basket-list">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+
+        <!-- INITIAL NAME PROMPT MODAL -->
+        <div id="name-prompt-overlay" class="hidden">
+            <div class="book-window name-prompt-window">
+                <div class="book-header">
+                    <h2>Welcome to Whispering Garden</h2>
+                </div>
+                <div class="name-prompt-body">
+                    <p class="prompt-text">What is your name, gentle wanderer?</p>
+                    <input type="text" id="player-name-input" placeholder="Enter your name..." maxlength="18" autocomplete="off">
+                    <button id="start-journey-btn" class="save-btn">Begin Journey</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS MODAL -->
+        <div id="settings-overlay" class="hidden">
+            <div class="book-window name-prompt-window">
+                <div class="book-header">
+                    <h2>Settings</h2>
+                    <button id="close-settings-btn" class="close-btn">&times;</button>
+                </div>
+                <div class="name-prompt-body">
+                    <label class="setting-label" for="settings-name-input">Wanderer Name:</label>
+                    <input type="text" id="settings-name-input" placeholder="Enter your name..." maxlength="18" autocomplete="off">
+                    <button id="save-settings-btn" class="save-btn" style="margin-top:15px;">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bouquet Studio Modal Overlay -->
+        <div id="studio-overlay" class="hidden">
+            <div id="studio-window">
+                <div class="studio-header">
+                    <h2>Handmade Bouquet Studio</h2>
+                    <button id="close-studio-btn" class="close-btn">&times;</button>
+                </div>
+
+                <div class="studio-body">
+                    <div id="paper-workbench">
+                        <canvas id="studioCanvas" width="540" height="580"></canvas>
+                    </div>
+
+                    <div id="studio-sidebar">
+                        <div class="sidebar-section">
+                            <h3>Flower Tray</h3>
+                            <!-- Tray Filter Bar -->
+                            <div class="tray-filter-bar">
+                                <button id="tray-filter-all" class="tab-btn active">All Flowers</button>
+                                <button id="tray-filter-favs" class="tab-btn">Favorites</button>
+                            </div>
+                            <p class="tray-sub">Click a collected flower to place on paper:</p>
+                            <div id="studio-flower-tray" class="flower-tray"></div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h3>Flower Controls</h3>
+                            <div class="control-grid">
+                                <button id="btn-rotate-left" class="studio-action-btn">Rotate &larr;</button>
+                                <button id="btn-rotate-right" class="studio-action-btn">Rotate &rarr;</button>
+                                <button id="btn-scale-up" class="studio-action-btn">Scale +</button>
+                                <button id="btn-scale-down" class="studio-action-btn">Scale -</button>
+                                <button id="btn-bring-front" class="studio-action-btn">Bring Front</button>
+                                <button id="btn-delete-flower" class="studio-action-btn danger">Remove</button>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h3>Ribbon Tie</h3>
+                            <div class="ribbon-options">
+                                <button id="btn-ribbon-red" class="ribbon-btn" style="background:#e07a5f;"></button>
+                                <button id="btn-ribbon-gold" class="ribbon-btn" style="background:#f4a261;"></button>
+                                <button id="btn-ribbon-sage" class="ribbon-btn" style="background:#81b29a;"></button>
+                                <button id="btn-ribbon-none" class="ribbon-btn text-btn">None</button>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-footer">
+                            <button id="save-bouquet-btn" class="save-btn">Save as Image</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOWER JOURNAL (BOTANICAL ENCYCLOPEDIA) OVERLAY -->
+        <div id="journal-overlay" class="hidden">
+            <div class="book-window">
+                <div class="book-header">
+                    <h2>Botanic Field Encyclopedia</h2>
+                    <span id="journal-progress" class="progress-tag">0 / 36 Unlocked</span>
+                    <button id="close-journal-btn" class="close-btn">&times;</button>
+                </div>
+                
+                <!-- Journal Master Grid View -->
+                <div id="journal-grid-view" class="journal-view-container">
+                    <div class="journal-filter-bar">
+                        <button id="journal-filter-all" class="tab-btn active">All Blooms</button>
+                        <button id="journal-filter-favs" class="tab-btn">Favorites Collection</button>
+                    </div>
+                    <div id="journal-grid" class="journal-grid"></div>
+                </div>
+
+                <!-- Detailed Encyclopedia Page View -->
+                <div id="journal-page-view" class="journal-view-container hidden">
+                    <div class="encyclopedia-header">
+                        <button id="journal-back-btn" class="hud-btn">&larr; Back to Index</button>
+                        <div class="encyclopedia-title-box">
+                            <h3 id="enc-name">Flower Name</h3>
+                            <span id="enc-latin" class="latin-name">Scientific Name</span>
+                        </div>
+                        <button id="enc-fav-btn" class="hud-btn fav-toggle-btn">Favorite</button>
+                    </div>
+
+                    <div class="encyclopedia-page-body">
+                        <!-- Left Illustration Frame -->
+                        <div class="enc-illustration-card">
+                            <div id="enc-canvas-frame" class="illustration-frame"></div>
+                            <div id="enc-badges" class="enc-badges-row"></div>
+                        </div>
+
+                        <!-- Right Botanical Info Spread -->
+                        <div class="enc-details-scroll">
+                            <div class="enc-section">
+                                <h4>Meaning & Lore</h4>
+                                <p id="enc-meaning" class="enc-text-highlight"></p>
+                            </div>
+
+                            <div class="enc-grid-two">
+                                <div class="enc-section">
+                                    <h4>Blooming Season</h4>
+                                    <p id="enc-season"></p>
+                                </div>
+                                <div class="enc-section">
+                                    <h4>Fragrance Level</h4>
+                                    <p id="enc-fragrance"></p>
+                                </div>
+                            </div>
+
+                            <div class="enc-grid-two">
+                                <div class="enc-section">
+                                    <h4>Color Variations</h4>
+                                    <p id="enc-colors"></p>
+                                </div>
+                                <div class="enc-section">
+                                    <h4>Native Region</h4>
+                                    <p id="enc-native"></p>
+                                </div>
+                            </div>
+
+                            <div class="enc-section">
+                                <h4>Medicinal & Traditional Uses</h4>
+                                <p id="enc-uses"></p>
+                            </div>
+
+                            <div class="enc-section">
+                                <h4>Toxicity & Safety</h4>
+                                <p id="enc-toxicity"></p>
+                            </div>
+
+                            <div class="enc-section">
+                                <h4>Botanical Field Notes</h4>
+                                <p id="enc-fact"></p>
+                            </div>
+
+                            <div class="enc-grid-two">
+                                <div class="enc-section">
+                                    <h4>Garden Rarity</h4>
+                                    <p id="enc-rarity"></p>
+                                </div>
+                                <div class="enc-section">
+                                    <h4>Weather Conditions</h4>
+                                    <p id="enc-weather"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMORY BOOK SCRAPBOOK OVERLAY -->
+        <div id="memory-overlay" class="hidden">
+            <div class="book-window scrapbook-theme">
+                <div class="book-header">
+                    <h2>Watercolor Scrapbook</h2>
+                    <button id="close-memory-btn" class="close-btn">&times;</button>
+                </div>
+                <div id="scrapbook-container" class="scrapbook-container">
+                    <!-- Scrapbook pages populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Textured Paper Grain Overlay -->
+        <div id="paper-overlay"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
